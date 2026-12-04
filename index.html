@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Tạo cặp khóa RSA 2048-bit trực tiếp trên trình duyệt.">
+  <title>RSA Key Generator Pro</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main>
+    <section class="panel">
+      <header class="hero">
+        <div>
+          <h1 data-i18n="heroTitle">Tạo khóa RSA 2048-bit</h1>
+          <p data-i18n="heroDesc">Tạo cặp khóa trực tiếp trên trình duyệt bằng Web Crypto API. Công cụ này chạy 100% client-side và phù hợp để deploy dạng web tĩnh trên GitHub Pages.</p>
+        </div>
+        <div class="toolbar">
+          <span class="badge" data-i18n="badge">Local-first · Không gửi dữ liệu ra server</span>
+          <div class="lang-group">
+            <label for="locale-select" data-i18n="languageLabel">Ngôn ngữ</label>
+            <select id="locale-select" aria-label="Language">
+              <option value="vi">Tiếng Việt</option>
+              <option value="en">English</option>
+            </select>
+          </div>
+          <button type="button" id="theme-toggle" data-i18n="themeToggle">Đổi giao diện</button>
+        </div>
+      </header>
+
+      <div class="controls">
+        <p class="notice"><strong data-i18n="securityLabel">Lưu ý bảo mật:</strong> <span data-i18n="securityNotice">khóa riêng tải về ở dạng PEM chưa mã hóa. Chỉ dùng để test/dev hoặc hãy bảo vệ file khóa bằng biện pháp lưu trữ an toàn.</span></p>
+
+        <div class="actions">
+          <button class="primary" id="generate" type="button" data-i18n="generate">Tạo cặp khóa mới</button>
+          <button type="button" id="verify" hidden data-i18n="verifyPair">Kiểm tra cặp khóa</button>
+          <button type="button" id="copy-both" hidden data-i18n="copyBoth">Sao chép cả 2 khóa</button>
+          <button type="button" id="download-bundle" hidden data-i18n="downloadBundle">Tải bundle .txt</button>
+          <button type="button" id="clear" hidden data-i18n="clearKeys">Xóa khóa</button>
+        </div>
+
+        <div class="meta" id="meta" hidden>
+          <div class="meta-card">
+            <span data-i18n="metaAlgorithm">Thuật toán</span>
+            <strong>RSASSA-PKCS1-v1_5 (SHA-256)</strong>
+          </div>
+          <div class="meta-card">
+            <span data-i18n="metaKeySize">Độ dài khóa</span>
+            <strong>2048-bit</strong>
+          </div>
+          <div class="meta-card">
+            <span data-i18n="metaSource">Nguồn khóa</span>
+            <strong id="meta-source">-</strong>
+          </div>
+          <div class="meta-card">
+            <span data-i18n="metaCreatedAt">Thời điểm</span>
+            <strong id="meta-time">-</strong>
+          </div>
+          <div class="meta-card">
+            <span data-i18n="metaFingerprint">Fingerprint SHA-256 (public)</span>
+            <strong id="meta-fingerprint">-</strong>
+          </div>
+        </div>
+
+        <p id="status" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="panel keys" id="keys" aria-label="Khóa đã tạo" hidden>
+      <article class="key-card">
+        <h2 data-i18n="privateTitle">Khóa riêng</h2>
+        <p data-i18n="privateDesc">PKCS#8 PEM — giữ bí mật</p>
+        <textarea id="private-key" aria-label="Private key PEM" readonly spellcheck="false"></textarea>
+        <div class="output-actions">
+          <button type="button" data-copy="private-key" data-i18n="copy">Sao chép</button>
+          <button type="button" data-download="private-key" data-filename="rsa-private.pem" data-i18n="downloadPrivate">Tải khóa riêng</button>
+          <button type="button" id="toggle-private">Ẩn khóa riêng</button>
+        </div>
+      </article>
+
+      <article class="key-card">
+        <h2 data-i18n="publicTitle">Khóa công khai</h2>
+        <p data-i18n="publicDesc">SPKI PEM — có thể chia sẻ</p>
+        <textarea id="public-key" aria-label="Public key PEM" readonly spellcheck="false"></textarea>
+        <div class="output-actions">
+          <button type="button" data-copy="public-key" data-i18n="copy">Sao chép</button>
+          <button type="button" data-download="public-key" data-filename="rsa-public.pem" data-i18n="downloadPublic">Tải khóa công khai</button>
+        </div>
+
+        <div class="utility">
+          <p id="verify-result" class="verify-result">Dùng "Kiểm tra cặp khóa" để xác minh private/public key khớp nhau.</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="panel pro-tools">
+      <h2 data-i18n="proTitle">Tiện ích Pro</h2>
+      <p data-i18n="proDesc">Export JWK JSON để tích hợp hệ thống khác và import PEM từ nguồn ngoài để kiểm tra cặp khóa.</p>
+      <div class="tool-grid">
+        <article class="card">
+          <h3 data-i18n="exportTitle">Export JWK</h3>
+          <p data-i18n="exportDesc">Xuất khóa hiện tại sang chuẩn JSON Web Key (.jwk.json).</p>
+          <div class="actions">
+            <button type="button" id="download-private-jwk" data-i18n="downloadPrivateJwk">Tải private JWK</button>
+            <button type="button" id="download-public-jwk" data-i18n="downloadPublicJwk">Tải public JWK</button>
+          </div>
+        </article>
+        <article class="card import-area">
+          <h3 data-i18n="importTitle">Import PEM & Verify</h3>
+          <p data-i18n="importDesc">Dán private/public PEM từ ngoài vào, hệ thống sẽ kiểm tra tính hợp lệ và đồng bộ vào giao diện.</p>
+          <textarea id="import-private" spellcheck="false" data-i18n-placeholder="importPrivatePlaceholder" placeholder="Dán private key PEM..."></textarea>
+          <textarea id="import-public" spellcheck="false" data-i18n-placeholder="importPublicPlaceholder" placeholder="Dán public key PEM..."></textarea>
+          <div class="actions">
+            <button type="button" id="import-verify" data-i18n="importVerify">Import & Kiểm tra</button>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Copyright&copy; HMC-2026</p>
+  </footer>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
